@@ -29,7 +29,7 @@ class AttendanceViewModel @Inject constructor(
     var monthStartDateRegularization: String? = null
     var monthEndDateRegularization: String? = null
 
-    // - - - - -  ge t list of all attendance till date ---- - - - - - - - - -
+    // - - - - -  get list of all attendance till date ---- - - - - - - - - -
     val attendanceData by lazyDeferred {
         repository.getAllAttendanceData(userId, strStartDate!!, strEndDate!!)
 

@@ -60,7 +60,6 @@ class LoginViewModel @Inject constructor(
     fun isCFUser() = repository.isCFUser()
 
     fun logoutUser() =
-
             Coroutines.main {
                 repository.logoutUser()
                 repository.clearUserCache()

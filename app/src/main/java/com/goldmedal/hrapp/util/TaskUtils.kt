@@ -6,7 +6,9 @@ import android.graphics.Canvas
 import android.location.Address
 import android.location.Geocoder
 import android.provider.Settings
+import android.util.Log
 import androidx.core.content.ContextCompat
+import com.goldmedal.hrapp.BuildConfig
 import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
@@ -267,5 +269,11 @@ fun getCalendarFromDateTimeString(strDate: String): Calendar {
         cal
     } catch (e: Exception) {
         cal
+    }
+}
+
+fun logDebug(tag: String, message: () -> String) {
+    if (BuildConfig.DEBUG) {
+        Log.d(tag, message())
     }
 }

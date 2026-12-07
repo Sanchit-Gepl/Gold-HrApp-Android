@@ -7,10 +7,14 @@ import android.os.Build
 import com.goldmedal.hrapp.util.NoInternetException
 import dagger.hilt.android.qualifiers.ApplicationContext
 import okhttp3.Interceptor
-import okhttp3.Request
 import okhttp3.Response
+import java.io.IOException
+import java.net.ConnectException
+import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
 import javax.inject.Inject
+import javax.net.ssl.SSLException
 import javax.net.ssl.HttpsURLConnection
 
 
@@ -22,8 +26,20 @@ class NetworkConnectionInterceptor @Inject constructor(
     override fun intercept(chain: Interceptor.Chain): Response {
         if(!checkActiveInternet())
             throw NoInternetException("Make sure you have an active data connection")
-//        val request: Request = chain.request().newBuilder().addHeader("parameter", "value").build()
-        return chain.proceed(chain.request())
+
+        return try {
+            chain.proceed(chain.request())
+        } catch (e: UnknownHostException) {
+            throw NoInternetException("Unable to resolve server host. Please check your internet connection")
+        } catch (e: SocketTimeoutException) {
+            throw NoInternetException("Server connection timed out. Please try again")
+        } catch (e: ConnectException) {
+            throw NoInternetException("Failed to connect to server. Please check your internet connection")
+        } catch (e: SSLException) {
+            throw NoInternetException("Secure connection failed. Please check your connection or date and time")
+        } catch (e: IOException) {
+            throw NoInternetException(e.message ?: "Network communication failure. Please check your connection")
+        }
     }
 
     private  fun checkActiveInternet() : Boolean{

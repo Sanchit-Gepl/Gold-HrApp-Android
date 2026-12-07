@@ -25,6 +25,8 @@ class SplashActivity : AppCompatActivity(), AuthListener<Any> {
     private var initialApiCalled = false
     private var isVideoCompleted = false
     private var initialApiSuccess = false
+    private var initialApiFailed = false
+    private var failureMessage: String? = null
     private var isActive: Boolean? = true
     private var forceUpdate: Boolean? = false
     private var playStoreVersionCode: Int = 0
@@ -58,6 +60,8 @@ class SplashActivity : AppCompatActivity(), AuthListener<Any> {
 
                 if (initialApiSuccess) {
                     userAccountStatus()
+                } else if (initialApiFailed) {
+                    handleApiFailure()
                 }
             }
 
@@ -125,6 +129,29 @@ class SplashActivity : AppCompatActivity(), AuthListener<Any> {
         }
     }
 
+    private fun handleApiFailure() {
+        val isIntroScreenShown = viewModel.isIntroInit()
+        if (!isIntroScreenShown) {
+            IntroActivity.start(this@SplashActivity)
+            finish()
+            return
+        }
+
+        if (user != null && viewModel.getUserPassword() != null) {
+            // User is logged in locally and has saved credentials.
+            // Do NOT logout user on network failure; allow offline access to dashboard.
+            failureMessage?.let { toast(it) }
+            Intent(this@SplashActivity, DashboardActivity::class.java).also {
+                it.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(it)
+            }
+        } else {
+            // User is not logged in or has no saved password, delegate to normal flow
+            failureMessage?.let { toast(it) }
+            userAccountStatus()
+        }
+    }
+
     override fun onStarted() {}
 
     override fun onSuccess(_object: List<Any?>) {
@@ -141,15 +168,18 @@ class SplashActivity : AppCompatActivity(), AuthListener<Any> {
             playStoreVersionCode, versionName, isActive ?: true,
             forceUpdate ?: false, isCFUser ?: false
         )
+        initialApiSuccess = true
         if (isVideoCompleted) {
             userAccountStatus()
         }
-        initialApiSuccess = true
     }
 
     override fun onFailure(message: String) {
-        userAccountStatus()
-        toast(message)
+        initialApiFailed = true
+        failureMessage = message
+        if (isVideoCompleted) {
+            handleApiFailure()
+        }
     }
 
     override fun setCaptcha(strCaptcha: String) {}

@@ -30,10 +30,10 @@ android {
         applicationId "com.goldmedal.hrapp"
         minSdk 24
         targetSdk 36
-        versionCode 36
+        versionCode 37
 //        versionName "1.0_distribute_build"
 //        versionName "1.0_development_build"
-        versionName "1.21"
+        versionName "1.22"
         multiDexEnabled true
         //testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
